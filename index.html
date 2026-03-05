@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire Refonte Site Web — KEMET</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --purple: #8B5CF6; --purple-dark: #6D28D9; --purple-mid: #A78BFA;
+    --ink: #1A1035; --muted: #6B7280; --radius: 16px;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif; min-height: 100vh;
+    padding: 48px 20px 100px;
+    background: linear-gradient(135deg, #0D0B1F 0%, #1A0E3A 25%, #2D1B5E 50%, #1A0E3A 75%, #0D0B1F 100%);
+    background-attachment: fixed;
+  }
+  .wrapper { max-width: 720px; margin: 0 auto; }
+  .logo { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #A78BFA; margin-bottom: 28px; display: flex; align-items: center; gap: 10px; }
+  .logo-dot { width: 8px; height: 8px; background: #A78BFA; border-radius: 50%; box-shadow: 0 0 12px #A78BFA; animation: pulse 2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.8)} }
+  .badge { display: inline-flex; align-items: center; background: rgba(167,139,250,.12); border: 1px solid rgba(167,139,250,.3); color: #C4B5FD; font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; padding: 6px 14px; border-radius: 100px; margin-bottom: 20px; }
+  h1 { font-family: 'Syne', sans-serif; font-size: clamp(30px,5.5vw,48px); font-weight: 800; line-height: 1.08; margin-bottom: 18px; letter-spacing: -.02em; color: #fff; }
+  h1 em { font-style: normal; background: linear-gradient(135deg,#C4B5FD,#8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .subtitle { font-size: 15px; color: rgba(255,255,255,.5); line-height: 1.7; font-weight: 300; max-width: 500px; margin-bottom: 24px; }
+  .header-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 48px; }
+  .chip { font-size: 12px; color: rgba(255,255,255,.5); background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.1); padding: 5px 12px; border-radius: 100px; }
+  .chip b { color: #C4B5FD; font-weight: 500; }
+  .section { background: rgba(255,255,255,.93); border: 1px solid rgba(139,92,246,.12); border-radius: var(--radius); padding: 32px; margin-bottom: 16px; box-shadow: 0 4px 32px rgba(0,0,0,.2); }
+  .section-header { display: flex; align-items: center; gap: 14px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid rgba(139,92,246,.12); }
+  .section-num { width: 34px; height: 34px; background: linear-gradient(135deg,#8B5CF6,#6D28D9); color: white; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(139,92,246,.35); }
+  .section-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--ink); }
+  .section-desc { font-size: 12px; color: var(--muted); margin-top: 2px; font-weight: 300; }
+  .field { margin-bottom: 20px; }
+  .field:last-child { margin-bottom: 0; }
+  .field-label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 9px; }
+  .required { color: var(--purple); margin-left: 2px; }
+  .hint { color: var(--muted); font-weight: 300; font-size: 12px; margin-left: 5px; }
+  input[type="text"], input[type="email"], input[type="tel"], textarea { width: 100%; padding: 11px 14px; background: #F9F7FF; border: 1.5px solid #E5E1F5; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--ink); outline: none; transition: border-color .2s, background .2s; -webkit-appearance: none; }
+  input::placeholder, textarea::placeholder { color: #B0A8C8; }
+  input:focus, textarea:focus { border-color: var(--purple); background: #fff; box-shadow: 0 0 0 3px rgba(139,92,246,.1); }
+  textarea { resize: vertical; min-height: 88px; }
+  /* hidden inputs for checkboxes/radios */
+  input[type="hidden"] { display: none; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:560px){.row{grid-template-columns:1fr}}
+  .check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border: 1.5px solid #E5E1F5; border-radius: 10px; cursor: pointer; background: #FAFAFE; transition: all .15s; user-select: none; }
+  .check-item:hover { border-color: var(--purple); background: #F5F0FF; }
+  .check-item.active { border-color: var(--purple); background: #F0EBFF; }
+  .check-box { width: 18px; height: 18px; border: 2px solid #D1C9E8; border-radius: 5px; flex-shrink: 0; margin-top: 1px; display: flex; align-items: center; justify-content: center; transition: all .15s; background: white; }
+  .check-item.active .check-box { background: var(--purple); border-color: var(--purple); box-shadow: 0 2px 8px rgba(139,92,246,.35); }
+  .checkmark { display: none; color: white; font-size: 11px; font-weight: 700; }
+  .check-item.active .checkmark { display: block; }
+  .check-label { font-size: 13px; color: #374151; line-height: 1.4; }
+  .check-label small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; font-weight: 300; }
+  .radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .radio-item { padding: 9px 18px; border: 1.5px solid #E5E1F5; border-radius: 100px; cursor: pointer; font-size: 13px; color: var(--muted); background: #FAFAFE; transition: all .15s; user-select: none; white-space: nowrap; }
+  .radio-item:hover { border-color: var(--purple); color: var(--purple); }
+  .radio-item.active { background: var(--purple); border-color: var(--purple); color: white; font-weight: 500; box-shadow: 0 3px 12px rgba(139,92,246,.3); }
+  .scale-row { display: flex; gap: 8px; align-items: center; }
+  .scale-edge { font-size: 11px; color: var(--muted); min-width: 55px; }
+  .scale-edge:last-child { text-align: right; }
+  .scale-btns { display: flex; gap: 6px; flex: 1; }
+  .scale-btn { flex: 1; height: 38px; border: 1.5px solid #E5E1F5; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--muted); background: #FAFAFE; transition: all .15s; font-family: 'Syne', sans-serif; }
+  .scale-btn:hover { border-color: var(--purple); color: var(--purple); }
+  .scale-btn.active { background: var(--purple); border-color: var(--purple); color: white; box-shadow: 0 3px 12px rgba(139,92,246,.3); }
+  .field-divider { border: none; border-top: 1px solid #EEE9FF; margin: 22px 0; }
+  .info-box { background: #F5F0FF; border: 1px solid rgba(139,92,246,.2); border-radius: 10px; padding: 13px 16px; margin-bottom: 18px; font-size: 13px; color: var(--purple-dark); line-height: 1.6; }
+  .submit-area { background: rgba(255,255,255,.93); border: 1px solid rgba(139,92,246,.12); border-radius: var(--radius); padding: 44px 32px; text-align: center; box-shadow: 0 4px 32px rgba(0,0,0,.2); margin-top: 8px; }
+  .submit-area p { color: var(--muted); font-size: 14px; margin-bottom: 24px; font-weight: 300; line-height: 1.7; }
+  .btn-submit { display: inline-flex; align-items: center; gap: 10px; background: linear-gradient(135deg,#8B5CF6,#6D28D9); color: white; font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; padding: 16px 44px; border: none; border-radius: 100px; cursor: pointer; transition: all .2s; letter-spacing: .02em; box-shadow: 0 6px 24px rgba(139,92,246,.4); }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(139,92,246,.5); }
+  .btn-submit:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+  .btn-submit::after { content: '→'; font-size: 18px; }
+  .success-msg { display: none; background: #F0FDF4; border: 1px solid #86EFAC; border-radius: 10px; padding: 20px; color: #166534; font-size: 15px; margin-top: 20px; }
+  .error-msg { display: none; background: #FFF0F0; border: 1px solid #FCA5A5; border-radius: 10px; padding: 16px; color: #991B1B; font-size: 14px; margin-top: 16px; }
+  .footer-note { text-align: center; margin-top: 32px; font-size: 12px; color: rgba(255,255,255,.25); }
+  .footer-note b { color: rgba(167,139,250,.7); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="logo"><div class="logo-dot"></div>KEMET Developments & Integrations</div>
+  <div class="badge">Questionnaire client · Refonte web</div>
+  <h1>Construisons votre<br><em>site idéal.</em></h1>
+  <p class="subtitle">Prenez 5 minutes pour remplir ce formulaire. Vos réponses nous permettent de concevoir un site parfaitement adapté à votre activité.</p>
+  <div class="header-chips">
+    <div class="chip">⏱ <b>~5 minutes</b></div>
+    <div class="chip">🔒 <b>Confidentiel</b></div>
+    <div class="chip">📩 Réponse sous <b>24h</b></div>
+  </div>
+
+  <form id="mainForm" action="https://formspree.io/f/mkoqwbpo" method="POST">
+
+  <!-- 1 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">01</div><div><div class="section-title">Informations générales</div><div class="section-desc">Parlez-nous de vous et de votre entreprise</div></div></div>
+    <div class="row">
+      <div class="field"><label class="field-label">Nom de l'entreprise <span class="required">*</span></label><input type="text" name="entreprise" placeholder="Ex : ID2 Connect" required></div>
+      <div class="field"><label class="field-label">Votre nom & prénom <span class="required">*</span></label><input type="text" name="nom_prenom" placeholder="Ex : Jean Dupont" required></div>
+    </div>
+    <div class="row">
+      <div class="field"><label class="field-label">Email <span class="required">*</span></label><input type="email" name="email" placeholder="contact@id2connect.fr" required></div>
+      <div class="field"><label class="field-label">Téléphone</label><input type="tel" name="telephone" placeholder="06 XX XX XX XX"></div>
+    </div>
+    <div class="field"><label class="field-label">Ville & zone d'intervention <span class="required">*</span></label><input type="text" name="zone_intervention" placeholder="Ex : Saint-Priest, Lyon et alentours" required></div>
+    <div class="field"><label class="field-label">Site web actuel <span class="hint">(si existant)</span></label><input type="text" name="site_actuel" placeholder="Ex : www.2dyconnect.fr"></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">02</div><div><div class="section-title">Vos activités & services</div><div class="section-desc">Cochez toutes les prestations que vous proposez</div></div></div>
+    <input type="hidden" name="services" id="h-services" value="">
+    <div class="check-grid" data-hidden="h-services">
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Débouchage fourreau télécom"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Débouchage fourreau télécom<small>Nettoyage haute pression, gaine</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Recherche de regard PTT"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Recherche de regard PTT<small>Localisation regard France Télécom</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Aiguillage de câbles"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Aiguillage de câbles<small>Passage câble fibre souterrain</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Réparation fibre optique"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Réparation fibre optique<small>Câble coupé ou endommagé</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Création de tranchée"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Création de tranchée<small>Pose de nouveau fourreau</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Raccordement fibre optique"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Raccordement fibre optique<small>FTTH, aérien ou souterrain</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Détection réseau enterré"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Détection réseau enterré<small>Géoradar, sonde, caméra</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Devis gratuit"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Devis gratuit<small>Déplacement et diagnostic offerts</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Intervention 24h/24 7j/7"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Intervention 24h/24 7j/7<small>Urgences, interventions rapides</small></div></div>
+    </div>
+    <hr class="field-divider">
+    <div class="field"><label class="field-label">Autres services <span class="hint">(facultatif)</span></label><textarea name="autres_services" placeholder="Décrivez ici tout autre service..."></textarea></div>
+    <div class="field">
+      <label class="field-label">Votre clientèle cible <span class="required">*</span></label>
+      <input type="hidden" name="clientele" id="h-clientele" value="">
+      <div class="check-grid" data-hidden="h-clientele">
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Particuliers"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Particuliers<small>Maisons, appartements</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Professionnels & PME"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Professionnels & PME<small>Bureaux, commerces</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Opérateurs télécom"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Opérateurs télécom<small>Orange, SFR, Free...</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Collectivités"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Collectivités<small>Mairies, marchés publics</small></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">03</div><div><div class="section-title">Objectifs du nouveau site</div><div class="section-desc">Qu'attendez-vous concrètement ?</div></div></div>
+    <div class="field">
+      <label class="field-label">Objectifs principaux <span class="hint">(plusieurs choix possibles)</span></label>
+      <input type="hidden" name="objectifs" id="h-objectifs" value="">
+      <div class="check-grid" data-hidden="h-objectifs">
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Apparaître sur Google"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Apparaître sur Google<small>Visibilité recherches locales</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Recevoir des devis"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Recevoir des devis<small>Formulaire de contact efficace</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Inspirer confiance"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Inspirer confiance<small>Image professionnelle</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Montrer mes réalisations"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Montrer mes réalisations<small>Galerie photos de chantiers</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Afficher mes tarifs"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Afficher mes tarifs<small>Transparence sur les prix</small></div></div>
+        <div class="check-item" onclick="toggleCheck(this)" data-val="Dépasser la concurrence"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Dépasser la concurrence<small>Site plus pro que les autres</small></div></div>
+      </div>
+    </div>
+    <hr class="field-divider">
+    <div class="field"><label class="field-label">Votre priorité absolue <span class="required">*</span></label><textarea name="priorite" placeholder="Ex : apparaître en premier sur Google quand quelqu'un cherche 'débouchage fourreau télécom Lyon'..." required></textarea></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">04</div><div><div class="section-title">Fonctionnalités souhaitées</div><div class="section-desc">Ce que vous voulez sur votre site</div></div></div>
+    <div class="info-box">💡 Cochez tout ce qui vous intéresse — on vous expliquera chaque fonctionnalité lors de notre échange.</div>
+    <input type="hidden" name="fonctionnalites" id="h-fonctionnalites" value="">
+    <div class="check-grid" data-hidden="h-fonctionnalites">
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Formulaire de devis"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Formulaire de devis<small>Le client remplit en ligne</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Bouton rappel gratuit"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Bouton rappel gratuit<small>Le client laisse son numéro</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Galerie photos chantiers"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Galerie photos / chantiers<small>Présentation des réalisations</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Avis clients Google"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Avis clients Google<small>Affichage automatique</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Blog & articles SEO"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Blog & articles SEO<small>Contenu pour améliorer Google</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Page tarifs"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Page tarifs<small>Grille de prix transparente</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Pages par ville"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Pages par ville<small>Une page par zone</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Carte d'intervention"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Carte d'intervention<small>Zone géographique visible</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="FAQ"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">FAQ<small>Questions fréquentes clients</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Bouton appel mobile"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Bouton appel mobile<small>Click-to-call smartphone</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Lien WhatsApp"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Lien WhatsApp<small>Contact rapide</small></div></div>
+      <div class="check-item" onclick="toggleCheck(this)" data-val="Chatbot IA 24h/24"><div class="check-box"><span class="checkmark">✓</span></div><div class="check-label">Chatbot IA 24h/24<small>Réponses automatiques</small></div></div>
+    </div>
+    <hr class="field-divider">
+    <div class="field"><label class="field-label">Autres fonctionnalités <span class="hint">(facultatif)</span></label><textarea name="autres_fonctionnalites" placeholder="Décrivez librement..."></textarea></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">05</div><div><div class="section-title">Design & identité visuelle</div><div class="section-desc">Votre image de marque</div></div></div>
+    <div class="field">
+      <label class="field-label">Avez-vous déjà un logo ? <span class="required">*</span></label>
+      <input type="hidden" name="logo" id="h-logo" value="">
+      <div class="radio-row" id="r-logo">
+        <div class="radio-item" onclick="selectRadio(this,'r-logo','h-logo')">Oui, logo prêt</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-logo','h-logo')">Non, à créer</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-logo','h-logo')">À améliorer</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Ton général souhaité <span class="required">*</span></label>
+      <input type="hidden" name="ton" id="h-ton" value="">
+      <div class="radio-row" id="r-ton">
+        <div class="radio-item" onclick="selectRadio(this,'r-ton','h-ton')">Sérieux & pro</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-ton','h-ton')">Moderne & dynamique</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-ton','h-ton')">Simple & épuré</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-ton','h-ton')">Proche & humain</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Avez-vous des photos de chantiers / équipe ?</label>
+      <input type="hidden" name="photos" id="h-photos" value="">
+      <div class="radio-row" id="r-photos">
+        <div class="radio-item" onclick="selectRadio(this,'r-photos','h-photos')">Oui, plusieurs</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-photos','h-photos')">Quelques-unes</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-photos','h-photos')">Non</div>
+      </div>
+    </div>
+    <div class="field"><label class="field-label">Sites que vous aimez <span class="hint">(facultatif)</span></label><textarea name="sites_inspiration" placeholder="URLs de sites inspirants ou décrivez ce que vous aimez..."></textarea></div>
+  </div>
+
+  <!-- 6 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">06</div><div><div class="section-title">Référencement Google (SEO)</div><div class="section-desc">Votre visibilité en ligne</div></div></div>
+    <div class="field"><label class="field-label">Mots clés sur lesquels apparaître <span class="required">*</span></label><textarea name="mots_cles" placeholder="Ex : débouchage fourreau télécom Lyon, recherche regard PTT Saint-Priest..." required></textarea></div>
+    <div class="field"><label class="field-label">Villes / zones à cibler <span class="required">*</span></label><textarea name="villes_cibles" placeholder="Ex : Saint-Priest, Lyon, Vénissieux, Bron, Chassieu, Genas, Mions..." required></textarea></div>
+    <div class="field">
+      <label class="field-label">Importance du SEO pour vous <span class="required">*</span></label>
+      <input type="hidden" name="importance_seo" id="h-seo" value="">
+      <div class="scale-row">
+        <span class="scale-edge">Pas urgent</span>
+        <div class="scale-btns">
+          <button class="scale-btn" type="button" onclick="selectScale(this,'h-seo')">1</button>
+          <button class="scale-btn" type="button" onclick="selectScale(this,'h-seo')">2</button>
+          <button class="scale-btn" type="button" onclick="selectScale(this,'h-seo')">3</button>
+          <button class="scale-btn" type="button" onclick="selectScale(this,'h-seo')">4</button>
+          <button class="scale-btn" type="button" onclick="selectScale(this,'h-seo')">5</button>
+        </div>
+        <span class="scale-edge">Priorité n°1</span>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Avez-vous une fiche Google Business ?</label>
+      <input type="hidden" name="google_business" id="h-gmb" value="">
+      <div class="radio-row" id="r-gmb">
+        <div class="radio-item" onclick="selectRadio(this,'r-gmb','h-gmb')">Oui, bien remplie</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-gmb','h-gmb')">Oui, incomplète</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-gmb','h-gmb')">Non</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-gmb','h-gmb')">Je ne sais pas</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">07</div><div><div class="section-title">Budget & délai</div><div class="section-desc">Pour calibrer notre proposition</div></div></div>
+    <div class="field">
+      <label class="field-label">Budget estimé <span class="required">*</span></label>
+      <input type="hidden" name="budget" id="h-budget" value="">
+      <div class="radio-row" id="r-budget">
+        <div class="radio-item" onclick="selectRadio(this,'r-budget','h-budget')">Moins de 500€</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-budget','h-budget')">500€ — 1 000€</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-budget','h-budget')">1 000€ — 2 000€</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-budget','h-budget')">+ 2 000€</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-budget','h-budget')">À définir ensemble</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Intéressé par un abonnement mensuel ? <span class="hint">(maintenance + articles SEO auto)</span></label>
+      <input type="hidden" name="abonnement" id="h-abo" value="">
+      <div class="radio-row" id="r-abo">
+        <div class="radio-item" onclick="selectRadio(this,'r-abo','h-abo')">Oui, très intéressant</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-abo','h-abo')">Peut-être, à discuter</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-abo','h-abo')">Non, juste le site</div>
+      </div>
+    </div>
+    <div class="field">
+      <label class="field-label">Délai souhaité <span class="required">*</span></label>
+      <input type="hidden" name="delai" id="h-delai" value="">
+      <div class="radio-row" id="r-delai">
+        <div class="radio-item" onclick="selectRadio(this,'r-delai','h-delai')">Le plus vite possible</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-delai','h-delai')">Dans 1 mois</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-delai','h-delai')">Dans 2-3 mois</div>
+        <div class="radio-item" onclick="selectRadio(this,'r-delai','h-delai')">Pas de délai précis</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8 -->
+  <div class="section">
+    <div class="section-header"><div class="section-num">08</div><div><div class="section-title">Pour finir</div><div class="section-desc">Quelques questions libres</div></div></div>
+    <div class="field"><label class="field-label">Ce que vous détestez dans votre site actuel</label><textarea name="points_negatifs" placeholder="Ex : pas visible sur Google, trop vieux, lent, difficile à modifier..."></textarea></div>
+    <div class="field"><label class="field-label">Ce que vous voulez absolument conserver</label><textarea name="a_conserver" placeholder="Ex : certaines photos, des textes, le numéro bien mis en avant..."></textarea></div>
+    <div class="field"><label class="field-label">Questions ou remarques libres</label><textarea name="remarques" placeholder="Dites-nous tout ce que vous avez en tête..."></textarea></div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-area">
+    <p>Merci de prendre le temps de remplir ce formulaire.<br>On revient vers vous sous 24h avec une proposition sur-mesure.</p>
+    <button type="submit" class="btn-submit" id="submitBtn">Envoyer mes réponses</button>
+    <div class="success-msg" id="successMsg">✅ Parfait ! Vos réponses ont bien été reçues. On revient vers vous sous 24h.</div>
+    <div class="error-msg" id="errorMsg">❌ Une erreur est survenue. Veuillez réessayer ou contacter directement khemetprestige@gmail.com</div>
+  </div>
+
+  </form>
+
+  <div class="footer-note"><b>KEMET</b> Developments & Integrations · Document confidentiel · 2025</div>
+</div>
+
+<script>
+  // Checkboxes
+  function toggleCheck(el) {
+    el.classList.toggle('active');
+    const grid = el.closest('[data-hidden]');
+    if (!grid) return;
+    const hiddenId = grid.getAttribute('data-hidden');
+    const vals = [...grid.querySelectorAll('.check-item.active')].map(i => i.getAttribute('data-val'));
+    document.getElementById(hiddenId).value = vals.join(', ');
+  }
+
+  // Radios
+  function selectRadio(el, rowId, hiddenId) {
+    document.querySelectorAll('#' + rowId + ' .radio-item').forEach(r => r.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById(hiddenId).value = el.textContent.trim();
+  }
+
+  // Scale
+  function selectScale(btn, hiddenId) {
+    btn.closest('.scale-btns').querySelectorAll('.scale-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(hiddenId).value = btn.textContent.trim() + '/5';
+  }
+
+  // Submit via AJAX
+  const form = document.getElementById('mainForm');
+  form.addEventListener('submit', async function(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Envoi en cours...';
+
+    try {
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { 'Accept': 'application/json' }
+      });
+
+      if (response.ok) {
+        document.getElementById('successMsg').style.display = 'block';
+        document.getElementById('errorMsg').style.display = 'none';
+        btn.style.display = 'none';
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      } else {
+        throw new Error('Erreur serveur');
+      }
+    } catch (err) {
+      document.getElementById('errorMsg').style.display = 'block';
+      btn.disabled = false;
+      btn.textContent = 'Réessayer';
+      btn.style.setProperty('--after-content', '→');
+    }
+  });
+</script>
+</body>
+</html>
